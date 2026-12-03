@@ -6,6 +6,7 @@ import {
   type LineIssue,
 } from './domain/issue'
 import { loadIssues, saveIssues } from './domain/issue-storage'
+import { serializeIssuesToCsv } from './domain/issue-export'
 import './App.css'
 import './andon.css'
 
@@ -82,6 +83,16 @@ function App() {
           : issue,
       ),
     )
+  }
+
+  function exportIssues() {
+    const file = new Blob([serializeIssuesToCsv(issues)], { type: 'text/csv;charset=utf-8' })
+    const fileUrl = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = fileUrl
+    link.download = 'andon-99-signals.csv'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 0)
   }
 
   return (
@@ -218,7 +229,12 @@ function App() {
                 <p className="panel-kicker">02 / ANDON BOARD</p>
                 <h2 id="board-title">Signals from the line</h2>
               </div>
-              <span className="board-count">{String(issues.length).padStart(2, '0')} TOTAL</span>
+              <div className="board-actions">
+                <button className="export-button" type="button" onClick={exportIssues}>
+                  EXPORT CSV
+                </button>
+                <span className="board-count">{String(issues.length).padStart(2, '0')} TOTAL</span>
+              </div>
             </div>
 
             {issues.length > 0 && (

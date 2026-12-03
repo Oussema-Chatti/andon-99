@@ -1,7 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('Andon 99 issue intake', () => {
   it('logs a safety issue onto the line', async () => {
@@ -133,5 +138,25 @@ describe('Andon 99 issue intake', () => {
     const cards = screen.getByRole('list', { name: 'Reported issues' }).querySelectorAll('h3')
     expect(cards[0]).toHaveTextContent('Guardrail risk')
     expect(cards[1]).toHaveTextContent('Routine check')
+  })
+
+  it('downloads a CSV export of the reported signals', async () => {
+    const user = userEvent.setup()
+    const createObjectURL = vi.fn(() => 'blob:andon-export')
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL })
+    const clickLink = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Guardrail risk')
+    await user.type(screen.getByLabelText(/details/i), 'Near the press.')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await user.click(screen.getByRole('button', { name: 'EXPORT CSV' }))
+
+    expect(createObjectURL).toHaveBeenCalledWith(expect.any(Blob))
+    expect(clickLink).toHaveBeenCalled()
+    const downloadLink = clickLink.mock.contexts[0] as HTMLAnchorElement
+    expect(downloadLink.download).toBe('andon-99-signals.csv')
+    expect(downloadLink.href).toBe('blob:andon-export')
   })
 })
