@@ -19,7 +19,7 @@ describe('Andon 99 issue intake', () => {
       'Guardrail is loose beside the press line.',
     )
     await user.selectOptions(screen.getByLabelText('Category', { exact: true }), 'safety')
-    await user.selectOptions(screen.getByLabelText(/severity/i), 'high')
+    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'high')
     await user.click(screen.getByRole('button', { name: /log issue/i }))
 
     expect(screen.getByRole('link', { name: /andon 99 home/i })).toBeInTheDocument()
@@ -136,12 +136,12 @@ describe('Andon 99 issue intake', () => {
 
     await user.type(screen.getByLabelText(/issue title/i), 'Routine check')
     await user.type(screen.getByLabelText(/details/i), 'A low priority check.')
-    await user.selectOptions(screen.getByLabelText(/severity/i), 'low')
+    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'low')
     await user.click(screen.getByRole('button', { name: /log issue/i }))
 
     await user.type(screen.getByLabelText(/issue title/i), 'Guardrail risk')
     await user.type(screen.getByLabelText(/details/i), 'An urgent safety concern.')
-    await user.selectOptions(screen.getByLabelText(/severity/i), 'high')
+    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'high')
     await user.click(screen.getByRole('button', { name: /log issue/i }))
 
     await user.selectOptions(screen.getByLabelText('Sort reported issues'), 'severity')
@@ -212,5 +212,25 @@ describe('Andon 99 issue intake', () => {
       title: 'Guardrail inspection',
       severity: 'high',
     })
+  })
+
+  it('filters the board by severity', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Routine check')
+    await user.type(screen.getByLabelText(/details/i), 'A low priority check.')
+    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'low')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Guardrail risk')
+    await user.type(screen.getByLabelText(/details/i), 'An urgent safety concern.')
+    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'high')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    await user.selectOptions(screen.getByLabelText('Filter by severity'), 'high')
+
+    expect(screen.getByText('Guardrail risk')).toBeInTheDocument()
+    expect(screen.queryByText('Routine check')).not.toBeInTheDocument()
   })
 })

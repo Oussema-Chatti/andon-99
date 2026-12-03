@@ -32,6 +32,7 @@ function App() {
   const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
   const [kindFilter, setKindFilter] = useState<IssueDraft['kind'] | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<LineIssue['status'] | 'all'>('all')
+  const [severityFilter, setSeverityFilter] = useState<IssueDraft['severity'] | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'severity'>('newest')
   const openIssuesCount = issues.filter((issue) => issue.status === 'open').length
@@ -42,6 +43,7 @@ function App() {
     (issue) =>
       (kindFilter === 'all' || issue.kind === kindFilter) &&
       (statusFilter === 'all' || issue.status === statusFilter) &&
+      (severityFilter === 'all' || issue.severity === severityFilter) &&
       `${issue.title} ${issue.description}`.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()),
   ).sort((left, right) => {
     if (sortOrder === 'severity') {
@@ -304,6 +306,18 @@ function App() {
                   <option value="resolved">Resolved only</option>
                   <option value="all">All statuses</option>
                 </select>
+                <label className="visually-hidden" htmlFor="filter-severity">Filter by severity</label>
+                <select
+                  id="filter-severity"
+                  aria-label="Filter by severity"
+                  value={severityFilter}
+                  onChange={(event) => setSeverityFilter(event.target.value as IssueDraft['severity'] | 'all')}
+                >
+                  <option value="all">All severities</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
                 <label className="visually-hidden" htmlFor="filter-search">Search reported issues</label>
                 <input
                   id="filter-search"
@@ -342,6 +356,7 @@ function App() {
                   onClick={() => {
                     setKindFilter('all')
                     setStatusFilter('all')
+                    setSeverityFilter('all')
                     setSearchQuery('')
                   }}
                 >
