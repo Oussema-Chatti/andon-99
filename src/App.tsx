@@ -26,6 +26,9 @@ const kindLabels: Record<IssueDraft['kind'], string> = {
 function App() {
   const [draft, setDraft] = useState<IssueDraft>(emptyDraft)
   const [errors, setErrors] = useState<IssueDraftErrors>({})
+  const [editingIssueId, setEditingIssueId] = useState<string | null>(null)
+  const [editDraft, setEditDraft] = useState<IssueDraft>(emptyDraft)
+  const [editErrors, setEditErrors] = useState<IssueDraftErrors>({})
   const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
   const [kindFilter, setKindFilter] = useState<IssueDraft['kind'] | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<LineIssue['status'] | 'all'>('all')
@@ -95,6 +98,32 @@ function App() {
           : issue,
       ),
     )
+  }
+
+  function startEditing(issue: LineIssue) {
+    setEditingIssueId(issue.id)
+    setEditDraft({
+      title: issue.title,
+      description: issue.description,
+      kind: issue.kind,
+      severity: issue.severity,
+    })
+    setEditErrors({})
+  }
+
+  function saveEditedIssue(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const nextErrors = validateIssueDraft(editDraft)
+    setEditErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0 || !editingIssueId) return
+
+    setIssues((current) => current.map((issue) =>
+      issue.id === editingIssueId
+        ? { ...issue, ...editDraft, title: editDraft.title.trim(), description: editDraft.description.trim() }
+        : issue,
+    ))
+    setEditingIssueId(null)
+    setEditErrors({})
   }
 
   function exportIssues() {
@@ -334,12 +363,76 @@ function App() {
                       </button>
                       <span className={`severity-label severity-label-${issue.severity}`}>{issue.severity.toUpperCase()}</span>
                     </div>
-                    <h3>{issue.title}</h3>
-                    <p className="issue-description">{issue.description}</p>
+                    {editingIssueId === issue.id ? (
+                      <form className="issue-edit-form" onSubmit={saveEditedIssue} noValidate>
+                        <div className="field-group">
+                          <label htmlFor={`edit-title-${issue.id}`}>Edit title</label>
+                          <input
+                            id={`edit-title-${issue.id}`}
+                            maxLength={80}
+                            value={editDraft.title}
+                            aria-invalid={Boolean(editErrors.title)}
+                            onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })}
+                          />
+                          {editErrors.title && <p className="field-error" role="alert">{editErrors.title}</p>}
+                        </div>
+                        <div className="field-group">
+                          <label htmlFor={`edit-details-${issue.id}`}>Edit details</label>
+                          <textarea
+                            id={`edit-details-${issue.id}`}
+                            rows={3}
+                            value={editDraft.description}
+                            aria-invalid={Boolean(editErrors.description)}
+                            onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })}
+                          />
+                          {editErrors.description && <p className="field-error" role="alert">{editErrors.description}</p>}
+                        </div>
+                        <div className="field-row">
+                          <div className="field-group">
+                            <label htmlFor={`edit-category-${issue.id}`}>Edit category</label>
+                            <select
+                              id={`edit-category-${issue.id}`}
+                              value={editDraft.kind}
+                              onChange={(event) => setEditDraft({ ...editDraft, kind: event.target.value as IssueDraft['kind'] })}
+                            >
+                              <option value="safety">Safety</option>
+                              <option value="quality">Quality</option>
+                              <option value="kaizen">Kaizen idea</option>
+                            </select>
+                          </div>
+                          <div className="field-group">
+                            <label htmlFor={`edit-severity-${issue.id}`}>Edit severity</label>
+                            <select
+                              id={`edit-severity-${issue.id}`}
+                              value={editDraft.severity}
+                              onChange={(event) => setEditDraft({ ...editDraft, severity: event.target.value as IssueDraft['severity'] })}
+                            >
+                              <option value="low">Low</option>
+                              <option value="medium">Medium</option>
+                              <option value="high">High</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div className="issue-edit-actions">
+                          <button className="issue-action-button" type="submit">SAVE CHANGES</button>
+                          <button className="issue-action-button" type="button" onClick={() => setEditingIssueId(null)}>CANCEL</button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <h3>{issue.title}</h3>
+                        <p className="issue-description">{issue.description}</p>
+                      </>
+                    )}
                     <div className="issue-card-bottom">
                       <span className="category-tag">{kindLabels[issue.kind]}</span>
                       <time dateTime={issue.createdAt}>{new Date(issue.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
                     </div>
+                    {editingIssueId !== issue.id && (
+                      <button className="issue-action-button" type="button" aria-label={`Edit ${issue.title}`} onClick={() => startEditing(issue)}>
+                        EDIT SIGNAL
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -191,4 +191,26 @@ describe('Andon 99 issue intake', () => {
 
     expect(await screen.findByText('Guardrail reopened elsewhere')).toBeInTheDocument()
   })
+
+  it('edits a reported signal and persists the updated details', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Loose guardrail')
+    await user.type(screen.getByLabelText(/details/i), 'Beside the press line.')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await user.click(screen.getByRole('button', { name: 'Edit Loose guardrail' }))
+
+    await user.clear(screen.getByLabelText('Edit title'))
+    await user.type(screen.getByLabelText('Edit title'), 'Guardrail inspection')
+    await user.selectOptions(screen.getByLabelText('Edit severity'), 'high')
+    await user.click(screen.getByRole('button', { name: 'SAVE CHANGES' }))
+
+    expect(screen.getByText('Guardrail inspection')).toBeInTheDocument()
+    expect(screen.getByText('HIGH')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('andon-99:issues') ?? '[]')[0]).toMatchObject({
+      title: 'Guardrail inspection',
+      severity: 'high',
+    })
+  })
 })
