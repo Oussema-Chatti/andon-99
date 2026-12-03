@@ -1,0 +1,38 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import App from './App'
+
+describe('Andon 99 issue intake', () => {
+  it('logs a safety issue onto the line', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Loose guardrail')
+    await user.type(
+      screen.getByLabelText(/details/i),
+      'Guardrail is loose beside the press line.',
+    )
+    await user.selectOptions(screen.getByLabelText(/category/i), 'safety')
+    await user.selectOptions(screen.getByLabelText(/severity/i), 'high')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    expect(screen.getByRole('link', { name: /andon 99 home/i })).toBeInTheDocument()
+    expect(screen.getByText('Loose guardrail')).toBeInTheDocument()
+    expect(screen.getByText('OPEN')).toBeInTheDocument()
+    expect(screen.getByText('HIGH')).toBeInTheDocument()
+  })
+
+  it('shows field errors instead of logging a blank issue', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    expect(screen.getByText('Enter a short title.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Add details so the issue can be acted on.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/no issues on the line/i)).toBeInTheDocument()
+  })
+})

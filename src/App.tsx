@@ -1,121 +1,229 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useState, type FormEvent } from 'react'
+import {
+  validateIssueDraft,
+  type IssueDraft,
+  type IssueDraftErrors,
+} from './domain/issue'
 import './App.css'
+import './andon.css'
+
+type LineIssue = IssueDraft & {
+  id: string
+  createdAt: string
+  status: 'open'
+}
+
+const emptyDraft: IssueDraft = {
+  title: '',
+  description: '',
+  kind: 'safety',
+  severity: 'medium',
+}
+
+const kindLabels: Record<IssueDraft['kind'], string> = {
+  safety: 'Safety',
+  quality: 'Quality',
+  kaizen: 'Kaizen idea',
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [draft, setDraft] = useState<IssueDraft>(emptyDraft)
+  const [errors, setErrors] = useState<IssueDraftErrors>({})
+  const [issues, setIssues] = useState<LineIssue[]>([])
+  const highPriorityCount = issues.filter((issue) => issue.severity === 'high').length
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const nextErrors = validateIssueDraft(draft)
+    setErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) return
+
+    const issue: LineIssue = {
+      ...draft,
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      id: globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2),
+      createdAt: new Date().toISOString(),
+      status: 'open',
+    }
+
+    setIssues((current) => [issue, ...current])
+    setDraft(emptyDraft)
+    setErrors({})
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="Andon 99 home">
+          <span className="brand-mark" aria-hidden="true">A</span>
+          <span>ANDON<span className="brand-year">’99</span></span>
+        </a>
+        <div className="topbar-meta">
+          <span className="topbar-tag">TPS / NIGHT SHIFT</span>
+          <span className="connection-status"><span className="live-dot" /> LINE 01 READY</span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
+      <main id="top">
+        <section className="intro" aria-labelledby="page-title">
+          <div className="intro-copy">
+            <p className="eyebrow"><span className="eyebrow-square" /> SAFETY · QUALITY · KAIZEN</p>
+            <h1 id="page-title">Signal the line.<br /><span>Fix it fast.</span></h1>
+            <p className="intro-description">
+              A small signal now prevents a bigger stop later. Log a hazard,
+              quality defect, or improvement idea for the next shift.
+            </p>
+          </div>
+          <div className="shift-stamp" aria-label="Shift 01, December 3, 1999">
+            <span className="stamp-top">FACTORY TERMINAL</span>
+            <strong>SHIFT<br />01</strong>
+            <span className="stamp-bottom">EST. ’99 · NO. 01</span>
+          </div>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="metrics" aria-label="Line summary">
+          <article className="metric-card metric-open">
+            <span className="metric-label">OPEN SIGNALS</span>
+            <strong>{String(issues.length).padStart(2, '0')}</strong>
+            <span className="metric-note">waiting for action</span>
+          </article>
+          <article className="metric-card metric-high">
+            <span className="metric-label">HIGH PRIORITY</span>
+            <strong>{String(highPriorityCount).padStart(2, '0')}</strong>
+            <span className="metric-note">check these first</span>
+          </article>
+          <article className="metric-card metric-kaizen">
+            <span className="metric-label">SHIFT PRINCIPLE</span>
+            <strong className="metric-word">KAIZEN</strong>
+            <span className="metric-note">one better step at a time</span>
+          </article>
+        </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <section className="workbench" aria-label="Issue workbench">
+          <section className="panel intake-panel" aria-labelledby="intake-title">
+            <div className="panel-heading">
+              <div>
+                <p className="panel-kicker">01 / NEW SIGNAL</p>
+                <h2 id="intake-title">Log an issue</h2>
+              </div>
+              <span className="panel-icon" aria-hidden="true">+</span>
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="field-group">
+                <label htmlFor="issue-title">Issue title</label>
+                <input
+                  id="issue-title"
+                  name="title"
+                  type="text"
+                  maxLength={100}
+                  placeholder="e.g. Loose guardrail near press"
+                  value={draft.title}
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.title)}
+                  aria-describedby={errors.title ? 'title-error' : undefined}
+                  onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                />
+                {errors.title && <p className="field-error" id="title-error" role="alert">{errors.title}</p>}
+              </div>
+
+              <div className="field-group">
+                <label htmlFor="issue-details">Details</label>
+                <textarea
+                  id="issue-details"
+                  name="description"
+                  rows={4}
+                  placeholder="What happened? Where should the team look?"
+                  value={draft.description}
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.description)}
+                  aria-describedby={errors.description ? 'details-error' : undefined}
+                  onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                />
+                {errors.description && <p className="field-error" id="details-error" role="alert">{errors.description}</p>}
+              </div>
+
+              <div className="field-row">
+                <div className="field-group">
+                  <label htmlFor="issue-category">Category</label>
+                  <select
+                    id="issue-category"
+                    name="kind"
+                    value={draft.kind}
+                    onChange={(event) => setDraft({ ...draft, kind: event.target.value as IssueDraft['kind'] })}
+                  >
+                    <option value="safety">Safety</option>
+                    <option value="quality">Quality</option>
+                    <option value="kaizen">Kaizen idea</option>
+                  </select>
+                </div>
+                <div className="field-group">
+                  <label htmlFor="issue-severity">Severity</label>
+                  <select
+                    id="issue-severity"
+                    name="severity"
+                    value={draft.severity}
+                    onChange={(event) => setDraft({ ...draft, severity: event.target.value as IssueDraft['severity'] })}
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
+              </div>
+
+              <button className="submit-button" type="submit">
+                <span>LOG ISSUE</span><span className="button-arrow" aria-hidden="true">↗</span>
+              </button>
+              <p className="form-footnote">A clear signal helps the whole line.</p>
+            </form>
+          </section>
+
+          <section className="panel board-panel" aria-labelledby="board-title">
+            <div className="panel-heading board-heading">
+              <div>
+                <p className="panel-kicker">02 / ANDON BOARD</p>
+                <h2 id="board-title">Signals from the line</h2>
+              </div>
+              <span className="board-count">{String(issues.length).padStart(2, '0')} TOTAL</span>
+            </div>
+
+            {issues.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-signal" aria-hidden="true"><span /></div>
+                <p className="empty-title">No issues on the line.</p>
+                <p className="empty-copy">That’s good news. If you spot a risk, raise the signal here.</p>
+                <span className="empty-caption">SYSTEM STANDING BY</span>
+              </div>
+            ) : (
+              <ul className="issue-list" aria-label="Reported issues">
+                {issues.map((issue) => (
+                  <li className={`issue-card severity-${issue.severity}`} key={issue.id}>
+                    <div className="issue-card-top">
+                      <span className="issue-status"><span className="status-dot" /> OPEN</span>
+                      <span className={`severity-label severity-label-${issue.severity}`}>{issue.severity.toUpperCase()}</span>
+                    </div>
+                    <h3>{issue.title}</h3>
+                    <p className="issue-description">{issue.description}</p>
+                    <div className="issue-card-bottom">
+                      <span className="category-tag">{kindLabels[issue.kind]}</span>
+                      <time dateTime={issue.createdAt}>{new Date(issue.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </section>
+      </main>
+
+      <footer className="app-footer">
+        <span>ANDON ’99 <span className="footer-divider">/</span> KEEP THE LINE SAFE</span>
+        <span className="footer-time">A BETTER SHIFT STARTS WITH A SIGNAL</span>
+      </footer>
+    </div>
   )
 }
 
