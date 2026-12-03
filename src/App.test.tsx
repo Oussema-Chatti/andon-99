@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App'
@@ -34,5 +34,21 @@ describe('Andon 99 issue intake', () => {
       screen.getByText('Add details so the issue can be acted on.'),
     ).toBeInTheDocument()
     expect(screen.getByText(/no issues on the line/i)).toBeInTheDocument()
+  })
+
+  it('restores logged issues after a page reload', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Loose guardrail')
+    await user.type(screen.getByLabelText(/details/i), 'Beside the press line.')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await waitFor(() => expect(localStorage.getItem('andon-99:issues')).not.toBeNull())
+
+    unmount()
+    render(<App />)
+
+    expect(screen.getByText('Loose guardrail')).toBeInTheDocument()
+    expect(screen.getByText('OPEN')).toBeInTheDocument()
   })
 })

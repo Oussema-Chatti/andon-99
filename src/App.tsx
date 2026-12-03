@@ -1,17 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   validateIssueDraft,
   type IssueDraft,
   type IssueDraftErrors,
+  type LineIssue,
 } from './domain/issue'
+import { loadIssues, saveIssues } from './domain/issue-storage'
 import './App.css'
 import './andon.css'
-
-type LineIssue = IssueDraft & {
-  id: string
-  createdAt: string
-  status: 'open'
-}
 
 const emptyDraft: IssueDraft = {
   title: '',
@@ -29,8 +25,12 @@ const kindLabels: Record<IssueDraft['kind'], string> = {
 function App() {
   const [draft, setDraft] = useState<IssueDraft>(emptyDraft)
   const [errors, setErrors] = useState<IssueDraftErrors>({})
-  const [issues, setIssues] = useState<LineIssue[]>([])
+  const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
   const highPriorityCount = issues.filter((issue) => issue.severity === 'high').length
+
+  useEffect(() => {
+    saveIssues(issues)
+  }, [issues])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

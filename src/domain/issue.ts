@@ -1,11 +1,18 @@
 export type IssueKind = 'safety' | 'quality' | 'kaizen'
 export type IssueSeverity = 'low' | 'medium' | 'high'
+export type IssueStatus = 'open' | 'resolved'
 
 export interface IssueDraft {
   title: string
   description: string
   kind: IssueKind
   severity: IssueSeverity
+}
+
+export interface LineIssue extends IssueDraft {
+  id: string
+  createdAt: string
+  status: IssueStatus
 }
 
 export type IssueDraftErrors = Partial<
