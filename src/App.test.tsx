@@ -93,4 +93,45 @@ describe('Andon 99 issue intake', () => {
 
     expect(screen.getByText('Label mismatch')).toBeInTheDocument()
   })
+
+  it('searches issue titles and details and can clear the search', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Loose guardrail')
+    await user.type(screen.getByLabelText(/details/i), 'Beside the press line.')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    const search = screen.getByRole('searchbox', { name: 'Search reported issues' })
+    await user.type(search, 'press line')
+    expect(screen.getByText('Loose guardrail')).toBeInTheDocument()
+
+    await user.clear(search)
+    await user.type(search, 'conveyor')
+    expect(screen.getByText('No signals match these filters.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'CLEAR FILTERS' }))
+    expect(screen.getByText('Loose guardrail')).toBeInTheDocument()
+  })
+
+  it('sorts reported issues by severity', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Routine check')
+    await user.type(screen.getByLabelText(/details/i), 'A low priority check.')
+    await user.selectOptions(screen.getByLabelText(/severity/i), 'low')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Guardrail risk')
+    await user.type(screen.getByLabelText(/details/i), 'An urgent safety concern.')
+    await user.selectOptions(screen.getByLabelText(/severity/i), 'high')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    await user.selectOptions(screen.getByLabelText('Sort reported issues'), 'severity')
+
+    const cards = screen.getByRole('list', { name: 'Reported issues' }).querySelectorAll('h3')
+    expect(cards[0]).toHaveTextContent('Guardrail risk')
+    expect(cards[1]).toHaveTextContent('Routine check')
+  })
 })

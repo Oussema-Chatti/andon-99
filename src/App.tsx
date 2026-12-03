@@ -28,6 +28,8 @@ function App() {
   const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
   const [kindFilter, setKindFilter] = useState<IssueDraft['kind'] | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<LineIssue['status'] | 'all'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'severity'>('newest')
   const openIssuesCount = issues.filter((issue) => issue.status === 'open').length
   const highPriorityCount = issues.filter(
     (issue) => issue.status === 'open' && issue.severity === 'high',
@@ -35,8 +37,17 @@ function App() {
   const visibleIssues = issues.filter(
     (issue) =>
       (kindFilter === 'all' || issue.kind === kindFilter) &&
-      (statusFilter === 'all' || issue.status === statusFilter),
-  )
+      (statusFilter === 'all' || issue.status === statusFilter) &&
+      `${issue.title} ${issue.description}`.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()),
+  ).sort((left, right) => {
+    if (sortOrder === 'severity') {
+      const severityRank = { high: 0, medium: 1, low: 2 }
+      return severityRank[left.severity] - severityRank[right.severity]
+    }
+
+    const timeDifference = Date.parse(left.createdAt) - Date.parse(right.createdAt)
+    return sortOrder === 'newest' ? -timeDifference : timeDifference
+  })
 
   useEffect(() => {
     saveIssues(issues)
@@ -235,6 +246,26 @@ function App() {
                   <option value="resolved">Resolved only</option>
                   <option value="all">All statuses</option>
                 </select>
+                <label className="visually-hidden" htmlFor="filter-search">Search reported issues</label>
+                <input
+                  id="filter-search"
+                  type="search"
+                  aria-label="Search reported issues"
+                  placeholder="Search signals"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                />
+                <label className="visually-hidden" htmlFor="sort-issues">Sort reported issues</label>
+                <select
+                  id="sort-issues"
+                  aria-label="Sort reported issues"
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value as typeof sortOrder)}
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="severity">Highest severity</option>
+                </select>
               </div>
             )}
 
@@ -253,6 +284,7 @@ function App() {
                   onClick={() => {
                     setKindFilter('all')
                     setStatusFilter('all')
+                    setSearchQuery('')
                   }}
                 >
                   CLEAR FILTERS

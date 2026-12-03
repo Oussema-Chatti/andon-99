@@ -73,8 +73,9 @@ main { padding-bottom: 38px; }
 .board-count { color: var(--muted); font-size: 9px; white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .board-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 16px; }
-.board-filters select { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: #fbf9f2; color: #55534d; font: 9px var(--mono); }
-.board-filters select:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.board-filters select, .board-filters input { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: #fbf9f2; color: #55534d; font: 9px var(--mono); }
+.board-filters input { min-width: 120px; flex: 1 1 150px; }
+.board-filters select:focus-visible, .board-filters input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .empty-filter-state { display: flex; min-height: 120px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1px dashed var(--line); background: #faf8f1; color: var(--muted); font-size: 12px; text-align: center; }
 .empty-filter-state p { margin: 0; }
 .empty-filter-state button { border: 0; background: transparent; color: var(--orange); cursor: pointer; font: 9px var(--mono); letter-spacing: .08em; }
