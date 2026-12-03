@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { loadIssues, saveIssues } from './issue-storage'
+import { loadIssues, parseStoredIssues, saveIssues } from './issue-storage'
 import type { LineIssue } from './issue'
 
 const sampleIssue: LineIssue = {
@@ -31,5 +31,10 @@ describe('issue storage', () => {
     localStorage.setItem('andon-99:issues', '{broken')
 
     expect(loadIssues()).toEqual([])
+  })
+
+  it('parses valid data from another open tab', () => {
+    expect(parseStoredIssues(JSON.stringify([sampleIssue]))).toEqual([sampleIssue])
+    expect(parseStoredIssues(null)).toEqual([])
   })
 })

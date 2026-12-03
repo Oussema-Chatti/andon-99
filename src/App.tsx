@@ -5,7 +5,7 @@ import {
   type IssueDraftErrors,
   type LineIssue,
 } from './domain/issue'
-import { loadIssues, saveIssues } from './domain/issue-storage'
+import { ISSUE_STORAGE_KEY, loadIssues, parseStoredIssues, saveIssues } from './domain/issue-storage'
 import { serializeIssuesToCsv } from './domain/issue-export'
 import './App.css'
 import './andon.css'
@@ -53,6 +53,18 @@ function App() {
   useEffect(() => {
     saveIssues(issues)
   }, [issues])
+
+  useEffect(() => {
+    function syncIssues(event: StorageEvent) {
+      if (event.key !== null && event.key !== ISSUE_STORAGE_KEY) return
+      if (event.storageArea !== window.localStorage) return
+
+      setIssues(parseStoredIssues(event.newValue))
+    }
+
+    window.addEventListener('storage', syncIssues)
+    return () => window.removeEventListener('storage', syncIssues)
+  }, [])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

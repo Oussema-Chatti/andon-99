@@ -170,4 +170,25 @@ describe('Andon 99 issue intake', () => {
     expect(downloadLink.download).toBe('andon-99-signals.csv')
     expect(downloadLink.href).toBe('blob:andon-export')
   })
+
+  it('syncs signals when another tab changes browser storage', async () => {
+    render(<App />)
+    const otherTabIssue = {
+      id: 'signal-from-other-tab',
+      title: 'Guardrail reopened elsewhere',
+      description: 'A second station updated this signal.',
+      kind: 'safety',
+      severity: 'high',
+      status: 'open',
+      createdAt: '2026-12-04T08:00:00.000Z',
+    }
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'andon-99:issues',
+      newValue: JSON.stringify([otherTabIssue]),
+      storageArea: window.localStorage,
+    }))
+
+    expect(await screen.findByText('Guardrail reopened elsewhere')).toBeInTheDocument()
+  })
 })
