@@ -26,10 +26,17 @@ function App() {
   const [draft, setDraft] = useState<IssueDraft>(emptyDraft)
   const [errors, setErrors] = useState<IssueDraftErrors>({})
   const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
+  const [kindFilter, setKindFilter] = useState<IssueDraft['kind'] | 'all'>('all')
+  const [statusFilter, setStatusFilter] = useState<LineIssue['status'] | 'all'>('all')
   const openIssuesCount = issues.filter((issue) => issue.status === 'open').length
   const highPriorityCount = issues.filter(
     (issue) => issue.status === 'open' && issue.severity === 'high',
   ).length
+  const visibleIssues = issues.filter(
+    (issue) =>
+      (kindFilter === 'all' || issue.kind === kindFilter) &&
+      (statusFilter === 'all' || issue.status === statusFilter),
+  )
 
   useEffect(() => {
     saveIssues(issues)
@@ -203,6 +210,34 @@ function App() {
               <span className="board-count">{String(issues.length).padStart(2, '0')} TOTAL</span>
             </div>
 
+            {issues.length > 0 && (
+              <div className="board-filters" aria-label="Filter reported issues">
+                <label className="visually-hidden" htmlFor="filter-category">Filter by category</label>
+                <select
+                  id="filter-category"
+                  aria-label="Filter by category"
+                  value={kindFilter}
+                  onChange={(event) => setKindFilter(event.target.value as IssueDraft['kind'] | 'all')}
+                >
+                  <option value="all">All categories</option>
+                  <option value="safety">Safety</option>
+                  <option value="quality">Quality</option>
+                  <option value="kaizen">Kaizen idea</option>
+                </select>
+                <label className="visually-hidden" htmlFor="filter-status">Filter by status</label>
+                <select
+                  id="filter-status"
+                  aria-label="Filter by status"
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value as LineIssue['status'] | 'all')}
+                >
+                  <option value="open">Open only</option>
+                  <option value="resolved">Resolved only</option>
+                  <option value="all">All statuses</option>
+                </select>
+              </div>
+            )}
+
             {issues.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-signal" aria-hidden="true"><span /></div>
@@ -210,9 +245,22 @@ function App() {
                 <p className="empty-copy">That’s good news. If you spot a risk, raise the signal here.</p>
                 <span className="empty-caption">SYSTEM STANDING BY</span>
               </div>
+            ) : visibleIssues.length === 0 ? (
+              <div className="empty-filter-state" role="status">
+                <p>No signals match these filters.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setKindFilter('all')
+                    setStatusFilter('all')
+                  }}
+                >
+                  CLEAR FILTERS
+                </button>
+              </div>
             ) : (
               <ul className="issue-list" aria-label="Reported issues">
-                {issues.map((issue) => (
+                {visibleIssues.map((issue) => (
                   <li className={`issue-card severity-${issue.severity}${issue.status === 'resolved' ? ' issue-resolved' : ''}`} key={issue.id}>
                     <div className="issue-card-top">
                       <button

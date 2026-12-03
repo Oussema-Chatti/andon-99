@@ -13,7 +13,7 @@ describe('Andon 99 issue intake', () => {
       screen.getByLabelText(/details/i),
       'Guardrail is loose beside the press line.',
     )
-    await user.selectOptions(screen.getByLabelText(/category/i), 'safety')
+    await user.selectOptions(screen.getByLabelText('Category', { exact: true }), 'safety')
     await user.selectOptions(screen.getByLabelText(/severity/i), 'high')
     await user.click(screen.getByRole('button', { name: /log issue/i }))
 
@@ -67,5 +67,30 @@ describe('Andon 99 issue intake', () => {
     await user.click(screen.getByRole('button', { name: 'Reopen Loose guardrail' }))
 
     expect(screen.getByText('OPEN')).toBeInTheDocument()
+  })
+
+  it('filters the board by category and status', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Loose guardrail')
+    await user.type(screen.getByLabelText(/details/i), 'Beside the press line.')
+    await user.selectOptions(screen.getByLabelText(/category/i), 'safety')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Label mismatch')
+    await user.type(screen.getByLabelText(/details/i), 'The carton label does not match.')
+    await user.selectOptions(screen.getByLabelText('Category', { exact: true }), 'quality')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+
+    await user.selectOptions(screen.getByLabelText('Filter by category', { exact: true }), 'quality')
+
+    expect(screen.getByText('Label mismatch')).toBeInTheDocument()
+    expect(screen.queryByText('Loose guardrail')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Resolve Label mismatch' }))
+    await user.selectOptions(screen.getByLabelText('Filter by status', { exact: true }), 'resolved')
+
+    expect(screen.getByText('Label mismatch')).toBeInTheDocument()
   })
 })
