@@ -41,6 +41,17 @@ describe('Andon 99 issue intake', () => {
     expect(screen.getByText(/no issues on the line/i)).toBeInTheDocument()
   })
 
+  it('shows the title limit as the operator types', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const title = screen.getByLabelText(/issue title/i)
+    expect(title).toHaveAttribute('maxLength', '80')
+    await user.type(title, 'Guardrail')
+
+    expect(screen.getByText('9 / 80')).toBeInTheDocument()
+  })
+
   it('restores logged issues after a page reload', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<App />)

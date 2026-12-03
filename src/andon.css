@@ -95,6 +95,7 @@ form { display: flex; flex-direction: column; gap: 16px; }
 .field-group [aria-invalid='true'] { border-color: #bc2f27; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .field-error { margin: 0; color: #a52823; font-size: 11px; }
+.field-count { align-self: flex-end; margin: -2px 0 0; color: #969186; font: 9px var(--mono); }
 .submit-button { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 1px; padding: 0 15px; border: 2px solid var(--ink); background: var(--orange); color: white; cursor: pointer; font: 500 11px var(--mono); letter-spacing: .1em; box-shadow: 3px 3px 0 var(--ink); transition: transform .12s, box-shadow .12s, background .12s; }
 .submit-button:hover { background: #d94828; transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
 .submit-button:focus-visible { outline: 3px solid #e5b642; outline-offset: 3px; }

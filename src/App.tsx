@@ -160,15 +160,16 @@ function App() {
                   id="issue-title"
                   name="title"
                   type="text"
-                  maxLength={100}
+                  maxLength={80}
                   placeholder="e.g. Loose guardrail near press"
                   value={draft.title}
                   aria-required="true"
                   aria-invalid={Boolean(errors.title)}
-                  aria-describedby={errors.title ? 'title-error' : undefined}
+                  aria-describedby={errors.title ? 'title-error' : 'title-count'}
                   onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                 />
                 {errors.title && <p className="field-error" id="title-error" role="alert">{errors.title}</p>}
+                {!errors.title && <p className="field-count" id="title-count" aria-live="polite">{draft.title.length} / 80</p>}
               </div>
 
               <div className="field-group">
