@@ -26,7 +26,10 @@ function App() {
   const [draft, setDraft] = useState<IssueDraft>(emptyDraft)
   const [errors, setErrors] = useState<IssueDraftErrors>({})
   const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
-  const highPriorityCount = issues.filter((issue) => issue.severity === 'high').length
+  const openIssuesCount = issues.filter((issue) => issue.status === 'open').length
+  const highPriorityCount = issues.filter(
+    (issue) => issue.status === 'open' && issue.severity === 'high',
+  ).length
 
   useEffect(() => {
     saveIssues(issues)
@@ -51,6 +54,16 @@ function App() {
     setIssues((current) => [issue, ...current])
     setDraft(emptyDraft)
     setErrors({})
+  }
+
+  function toggleIssueStatus(issueId: string) {
+    setIssues((current) =>
+      current.map((issue) =>
+        issue.id === issueId
+          ? { ...issue, status: issue.status === 'open' ? 'resolved' : 'open' }
+          : issue,
+      ),
+    )
   }
 
   return (
@@ -86,7 +99,7 @@ function App() {
         <section className="metrics" aria-label="Line summary">
           <article className="metric-card metric-open">
             <span className="metric-label">OPEN SIGNALS</span>
-            <strong>{String(issues.length).padStart(2, '0')}</strong>
+            <strong>{String(openIssuesCount).padStart(2, '0')}</strong>
             <span className="metric-note">waiting for action</span>
           </article>
           <article className="metric-card metric-high">
@@ -200,9 +213,16 @@ function App() {
             ) : (
               <ul className="issue-list" aria-label="Reported issues">
                 {issues.map((issue) => (
-                  <li className={`issue-card severity-${issue.severity}`} key={issue.id}>
+                  <li className={`issue-card severity-${issue.severity}${issue.status === 'resolved' ? ' issue-resolved' : ''}`} key={issue.id}>
                     <div className="issue-card-top">
-                      <span className="issue-status"><span className="status-dot" /> OPEN</span>
+                      <button
+                        className={`issue-status${issue.status === 'resolved' ? ' issue-status-resolved' : ''}`}
+                        type="button"
+                        aria-label={`${issue.status === 'open' ? 'Resolve' : 'Reopen'} ${issue.title}`}
+                        onClick={() => toggleIssueStatus(issue.id)}
+                      >
+                        <span className="status-dot" /> {issue.status.toUpperCase()}
+                      </button>
                       <span className={`severity-label severity-label-${issue.severity}`}>{issue.severity.toUpperCase()}</span>
                     </div>
                     <h3>{issue.title}</h3>

@@ -51,4 +51,21 @@ describe('Andon 99 issue intake', () => {
     expect(screen.getByText('Loose guardrail')).toBeInTheDocument()
     expect(screen.getByText('OPEN')).toBeInTheDocument()
   })
+
+  it('resolves and reopens an issue on the board', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Loose guardrail')
+    await user.type(screen.getByLabelText(/details/i), 'Beside the press line.')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await user.click(screen.getByRole('button', { name: 'Resolve Loose guardrail' }))
+
+    expect(screen.getByText('RESOLVED')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reopen Loose guardrail' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Reopen Loose guardrail' }))
+
+    expect(screen.getByText('OPEN')).toBeInTheDocument()
+  })
 })

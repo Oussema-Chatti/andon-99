@@ -101,6 +101,11 @@ form { display: flex; flex-direction: column; gap: 16px; }
 .issue-card.severity-low { border-left-color: var(--green); }
 .issue-card-top, .issue-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .issue-status { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 8px; }
+.issue-status { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.issue-status:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.issue-status-resolved { color: var(--muted); }
+.issue-status-resolved .status-dot { background: var(--muted); }
+.issue-resolved { opacity: .72; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 .severity-label { font-size: 8px; }
 .severity-label-high { color: var(--orange); }
