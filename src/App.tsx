@@ -43,7 +43,7 @@ function App() {
       ...draft,
       title: draft.title.trim(),
       description: draft.description.trim(),
-      id: globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2),
+      id: globalThis.crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       status: 'open',
     }
