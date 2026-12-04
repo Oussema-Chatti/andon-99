@@ -8,6 +8,7 @@ const columns: Array<keyof LineIssue> = [
   'severity',
   'status',
   'createdAt',
+  'resolvedAt',
 ]
 
 function escapeCsvCell(value: string): string {
@@ -17,7 +18,7 @@ function escapeCsvCell(value: string): string {
 export function serializeIssuesToCsv(issues: LineIssue[]): string {
   const header = columns.map(escapeCsvCell).join(',')
   const rows = issues.map((issue) =>
-    columns.map((column) => escapeCsvCell(String(issue[column]))).join(','),
+    columns.map((column) => escapeCsvCell(issue[column] == null ? '' : String(issue[column]))).join(','),
   )
 
   return [header, ...rows].join('\r\n')

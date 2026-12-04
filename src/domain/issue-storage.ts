@@ -15,6 +15,8 @@ function isLineIssue(value: unknown): value is LineIssue {
     typeof issue.description === 'string' &&
     typeof issue.createdAt === 'string' &&
     !Number.isNaN(Date.parse(issue.createdAt)) &&
+    (issue.resolvedAt === undefined ||
+      (typeof issue.resolvedAt === 'string' && !Number.isNaN(Date.parse(issue.resolvedAt)))) &&
     issueKinds.has(String(issue.kind)) &&
     issueSeverities.has(String(issue.severity)) &&
     issueStatuses.has(String(issue.status))

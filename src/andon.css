@@ -133,6 +133,7 @@ form { display: flex; flex-direction: column; gap: 16px; }
 .issue-card h3 { margin: 10px 0 4px; color: var(--ink); font-size: 15px; font-weight: 600; }
 .issue-description { margin: 0 0 13px; color: #6c6961; font-size: 12px; line-height: 1.5; }
 .issue-card-bottom { padding-top: 10px; border-top: 1px solid #e8e3d9; color: #969186; font: 9px var(--mono); }
+.resolved-time { margin: 8px 0 0; color: var(--muted); font: 8px var(--mono); letter-spacing: .04em; text-align: right; }
 .category-tag { color: #655f52; }
 .issue-action-button { border: 0; padding: 7px 0 0; background: transparent; color: var(--muted); cursor: pointer; font: 8px var(--mono); letter-spacing: .07em; }
 .issue-action-button:hover { color: var(--orange); }

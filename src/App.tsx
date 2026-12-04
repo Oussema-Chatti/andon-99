@@ -106,7 +106,11 @@ function App() {
     setIssues((current) =>
       current.map((issue) =>
         issue.id === issueId
-          ? { ...issue, status: issue.status === 'open' ? 'resolved' : 'open' }
+          ? {
+              ...issue,
+              status: issue.status === 'open' ? 'resolved' : 'open',
+              resolvedAt: issue.status === 'open' ? new Date().toISOString() : undefined,
+            }
           : issue,
       ),
     )
@@ -490,6 +494,11 @@ function App() {
                       <span className="category-tag">{kindLabels[issue.kind]}</span>
                       <time dateTime={issue.createdAt}>{new Date(issue.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
                     </div>
+                    {issue.status === 'resolved' && issue.resolvedAt && (
+                      <p className="resolved-time">
+                        RESOLVED <time dateTime={issue.resolvedAt}>{new Date(issue.resolvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                      </p>
+                    )}
                     {editingIssueId !== issue.id && (
                       <button className="issue-action-button" type="button" aria-label={`Edit ${issue.title}`} onClick={() => startEditing(issue)}>
                         EDIT SIGNAL

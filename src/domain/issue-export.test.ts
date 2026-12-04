@@ -16,10 +16,11 @@ describe('serializeIssuesToCsv', () => {
   it('exports issue fields with commas, quotes, and newlines escaped', () => {
     const csv = serializeIssuesToCsv([issue])
 
-    expect(csv.split('\r\n')[0]).toBe('"id","title","description","kind","severity","status","createdAt"')
+    expect(csv.split('\r\n')[0]).toBe('"id","title","description","kind","severity","status","createdAt","resolvedAt"')
     expect(csv).toContain('"Guardrail, loose"')
     expect(csv).toContain('"Operator said ""stop""\nnear the press."')
     expect(csv).toContain('"safety","high","open"')
+    expect(csv).toContain('"2026-12-04T08:00:00.000Z",""')
   })
 
   it('includes only a header when the board is empty', () => {

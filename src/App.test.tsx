@@ -88,12 +88,14 @@ describe('Andon 99 issue intake', () => {
     await user.click(screen.getByRole('button', { name: /log issue/i }))
     await user.click(screen.getByRole('button', { name: 'Resolve Loose guardrail' }))
 
-    expect(screen.getByText('RESOLVED')).toBeInTheDocument()
+    expect(document.querySelector('.resolved-time time')).toHaveAttribute('dateTime', expect.any(String))
     expect(screen.getByRole('button', { name: 'Reopen Loose guardrail' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('andon-99:issues') ?? '[]')[0].resolvedAt).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Reopen Loose guardrail' }))
 
     expect(screen.getByText('OPEN')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('andon-99:issues') ?? '[]')[0].resolvedAt).toBeUndefined()
   })
 
   it('filters the board by category and status', async () => {

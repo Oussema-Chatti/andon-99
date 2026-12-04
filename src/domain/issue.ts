@@ -13,6 +13,7 @@ export interface LineIssue extends IssueDraft {
   id: string
   createdAt: string
   status: IssueStatus
+  resolvedAt?: string
 }
 
 export type IssueDraftErrors = Partial<
