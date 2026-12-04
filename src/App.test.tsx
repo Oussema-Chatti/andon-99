@@ -233,4 +233,24 @@ describe('Andon 99 issue intake', () => {
     expect(screen.getByText('Guardrail risk')).toBeInTheDocument()
     expect(screen.queryByText('Routine check')).not.toBeInTheDocument()
   })
+
+  it('keeps resolved signals when cleanup is cancelled and removes them when confirmed', async () => {
+    const user = userEvent.setup()
+    const confirm = vi.spyOn(window, 'confirm')
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/issue title/i), 'Repaired guardrail')
+    await user.type(screen.getByLabelText(/details/i), 'The bolt was tightened.')
+    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await user.click(screen.getByRole('button', { name: 'Resolve Repaired guardrail' }))
+
+    confirm.mockReturnValue(false)
+    await user.click(screen.getByRole('button', { name: 'CLEAR RESOLVED' }))
+    expect(screen.getByText('Repaired guardrail')).toBeInTheDocument()
+
+    confirm.mockReturnValue(true)
+    await user.click(screen.getByRole('button', { name: 'CLEAR RESOLVED' }))
+    expect(screen.queryByText('Repaired guardrail')).not.toBeInTheDocument()
+    expect(localStorage.getItem('andon-99:issues')).toBe('[]')
+  })
 })

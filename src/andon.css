@@ -75,6 +75,9 @@ main { padding-bottom: 38px; }
 .export-button { min-height: 30px; padding: 0 9px; border: 1px solid var(--line); background: #fbf9f2; color: var(--muted); cursor: pointer; font: 9px var(--mono); letter-spacing: .06em; }
 .export-button:hover { border-color: var(--orange); color: var(--orange); }
 .export-button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.clear-resolved-button { min-height: 30px; padding: 0 9px; border: 1px solid #dfc6bc; background: #fbf9f2; color: #a52823; cursor: pointer; font: 9px var(--mono); letter-spacing: .04em; }
+.clear-resolved-button:hover { border-color: #a52823; }
+.clear-resolved-button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .board-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 16px; }
 .board-filters select, .board-filters input { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: #fbf9f2; color: #55534d; font: 9px var(--mono); }

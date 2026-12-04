@@ -36,6 +36,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'severity'>('newest')
   const openIssuesCount = issues.filter((issue) => issue.status === 'open').length
+  const resolvedIssuesCount = issues.length - openIssuesCount
   const highPriorityCount = issues.filter(
     (issue) => issue.status === 'open' && issue.severity === 'high',
   ).length
@@ -126,6 +127,13 @@ function App() {
     ))
     setEditingIssueId(null)
     setEditErrors({})
+  }
+
+  function clearResolvedIssues() {
+    const shouldClear = window.confirm('Remove all resolved signals? This cannot be undone.')
+    if (!shouldClear) return
+
+    setIssues((current) => current.filter((issue) => issue.status !== 'resolved'))
   }
 
   function exportIssues() {
@@ -274,6 +282,11 @@ function App() {
                 <h2 id="board-title">Signals from the line</h2>
               </div>
               <div className="board-actions">
+                {resolvedIssuesCount > 0 && (
+                  <button className="clear-resolved-button" type="button" onClick={clearResolvedIssues}>
+                    CLEAR RESOLVED
+                  </button>
+                )}
                 <button className="export-button" type="button" onClick={exportIssues}>
                   EXPORT CSV
                 </button>
