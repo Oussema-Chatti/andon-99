@@ -30,6 +30,7 @@ function App() {
   const [editingIssueId, setEditingIssueId] = useState<string | null>(null)
   const [editDraft, setEditDraft] = useState<IssueDraft>(emptyDraft)
   const [editErrors, setEditErrors] = useState<IssueDraftErrors>({})
+  const [recentlyRemovedIssues, setRecentlyRemovedIssues] = useState<LineIssue[]>([])
   const [issues, setIssues] = useState<LineIssue[]>(loadIssues)
   const [kindFilter, setKindFilter] = useState<IssueDraft['kind'] | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<LineIssue['status'] | 'all'>('all')
@@ -72,6 +73,13 @@ function App() {
     window.addEventListener('storage', syncIssues)
     return () => window.removeEventListener('storage', syncIssues)
   }, [])
+
+  useEffect(() => {
+    if (recentlyRemovedIssues.length === 0) return
+
+    const timeoutId = window.setTimeout(() => setRecentlyRemovedIssues([]), 5000)
+    return () => window.clearTimeout(timeoutId)
+  }, [recentlyRemovedIssues])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -131,10 +139,17 @@ function App() {
   }
 
   function clearResolvedIssues() {
-    const shouldClear = window.confirm('Remove all resolved signals? This cannot be undone.')
+    const shouldClear = window.confirm('Remove all resolved signals? You can undo for 5 seconds.')
     if (!shouldClear) return
 
+    const resolvedIssues = issues.filter((issue) => issue.status === 'resolved')
+    setRecentlyRemovedIssues(resolvedIssues)
     setIssues((current) => current.filter((issue) => issue.status !== 'resolved'))
+  }
+
+  function undoClearResolvedIssues() {
+    setIssues((current) => [...recentlyRemovedIssues, ...current])
+    setRecentlyRemovedIssues([])
   }
 
   function exportIssues() {
@@ -303,6 +318,13 @@ function App() {
                 <span className="board-count">{String(issues.length).padStart(2, '0')} TOTAL</span>
               </div>
             </div>
+
+            {recentlyRemovedIssues.length > 0 && (
+              <div className="undo-notice" role="status">
+                <span>{recentlyRemovedIssues.length} resolved {recentlyRemovedIssues.length === 1 ? 'signal' : 'signals'} removed.</span>
+                <button type="button" onClick={undoClearResolvedIssues}>UNDO</button>
+              </div>
+            )}
 
             {issues.length > 0 && (
               <div className="board-filters" aria-label="Filter reported issues">

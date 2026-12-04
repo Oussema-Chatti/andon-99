@@ -3,7 +3,7 @@
   body { min-width: 0; background: #fff; }
   .app-shell { width: 100%; min-height: 0; padding: 0; background: #fff; box-shadow: none; }
   .topbar, .intro, .metrics, .intake-panel, .board-filters, .board-actions,
-  .app-footer, .issue-action-button, .issue-edit-form { display: none !important; }
+  .app-footer, .issue-action-button, .issue-edit-form, .undo-notice { display: none !important; }
   main { padding: 0; }
   .workbench { display: block; }
   .board-panel { min-height: 0; padding: 0; border: 0; box-shadow: none; background: #fff; }

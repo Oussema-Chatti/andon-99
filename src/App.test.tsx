@@ -245,7 +245,7 @@ describe('Andon 99 issue intake', () => {
     expect(screen.queryByText('Routine check')).not.toBeInTheDocument()
   })
 
-  it('keeps resolved signals when cleanup is cancelled and removes them when confirmed', async () => {
+  it('keeps resolved signals when cleanup is cancelled and supports undo after cleanup', async () => {
     const user = userEvent.setup()
     const confirm = vi.spyOn(window, 'confirm')
     render(<App />)
@@ -263,6 +263,10 @@ describe('Andon 99 issue intake', () => {
     await user.click(screen.getByRole('button', { name: 'CLEAR RESOLVED' }))
     expect(screen.queryByText('Repaired guardrail')).not.toBeInTheDocument()
     expect(localStorage.getItem('andon-99:issues')).toBe('[]')
+
+    await user.click(screen.getByRole('button', { name: 'UNDO' }))
+    expect(screen.getByText('Repaired guardrail')).toBeInTheDocument()
+    expect(localStorage.getItem('andon-99:issues')).toContain('Repaired guardrail')
   })
 
   it('opens the browser print dialog for a board handover', async () => {
