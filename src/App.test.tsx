@@ -3,6 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
+type TestUser = ReturnType<typeof userEvent.setup>
+
+async function submitIssue(user: TestUser, title: string, details: string, severity: string) {
+  await user.type(screen.getByLabelText(/issue title/i), title)
+  await user.type(screen.getByLabelText(/details/i), details)
+  await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), severity)
+  await user.click(screen.getByRole('button', { name: /log issue/i }))
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -147,15 +156,8 @@ describe('Andon 99 issue intake', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.type(screen.getByLabelText(/issue title/i), 'Routine check')
-    await user.type(screen.getByLabelText(/details/i), 'A low priority check.')
-    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'low')
-    await user.click(screen.getByRole('button', { name: /log issue/i }))
-
-    await user.type(screen.getByLabelText(/issue title/i), 'Guardrail risk')
-    await user.type(screen.getByLabelText(/details/i), 'An urgent safety concern.')
-    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'high')
-    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await submitIssue(user, 'Routine check', 'A low priority check.', 'low')
+    await submitIssue(user, 'Guardrail risk', 'An urgent safety concern.', 'high')
 
     await user.selectOptions(screen.getByLabelText('Sort reported issues'), 'severity')
 
@@ -231,15 +233,8 @@ describe('Andon 99 issue intake', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.type(screen.getByLabelText(/issue title/i), 'Routine check')
-    await user.type(screen.getByLabelText(/details/i), 'A low priority check.')
-    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'low')
-    await user.click(screen.getByRole('button', { name: /log issue/i }))
-
-    await user.type(screen.getByLabelText(/issue title/i), 'Guardrail risk')
-    await user.type(screen.getByLabelText(/details/i), 'An urgent safety concern.')
-    await user.selectOptions(screen.getByLabelText('Severity', { exact: true }), 'high')
-    await user.click(screen.getByRole('button', { name: /log issue/i }))
+    await submitIssue(user, 'Routine check', 'A low priority check.', 'low')
+    await submitIssue(user, 'Guardrail risk', 'An urgent safety concern.', 'high')
 
     await user.selectOptions(screen.getByLabelText('Filter by severity'), 'high')
 
