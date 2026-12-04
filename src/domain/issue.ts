@@ -20,6 +20,7 @@ export type IssueDraftErrors = Partial<
 >
 
 const TITLE_MAX_LENGTH = 80
+const DESCRIPTION_MAX_LENGTH = 500
 
 export function validateIssueDraft(draft: IssueDraft): IssueDraftErrors {
   const errors: IssueDraftErrors = {}
@@ -32,6 +33,8 @@ export function validateIssueDraft(draft: IssueDraft): IssueDraftErrors {
 
   if (!draft.description.trim()) {
     errors.description = 'Add details so the issue can be acted on.'
+  } else if (draft.description.trim().length > DESCRIPTION_MAX_LENGTH) {
+    errors.description = 'Keep details to 500 characters or fewer.'
   }
 
   return errors

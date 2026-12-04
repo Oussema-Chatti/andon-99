@@ -234,14 +234,16 @@ function App() {
                   id="issue-details"
                   name="description"
                   rows={4}
+                  maxLength={500}
                   placeholder="What happened? Where should the team look?"
                   value={draft.description}
                   aria-required="true"
                   aria-invalid={Boolean(errors.description)}
-                  aria-describedby={errors.description ? 'details-error' : undefined}
+                  aria-describedby={errors.description ? 'details-error' : 'details-count'}
                   onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                 />
                 {errors.description && <p className="field-error" id="details-error" role="alert">{errors.description}</p>}
+                {!errors.description && <p className="field-count" id="details-count" aria-live="polite">{draft.description.length} / 500</p>}
               </div>
 
               <div className="field-row">
@@ -417,11 +419,13 @@ function App() {
                           <textarea
                             id={`edit-details-${issue.id}`}
                             rows={3}
+                            maxLength={500}
                             value={editDraft.description}
                             aria-invalid={Boolean(editErrors.description)}
                             onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })}
                           />
                           {editErrors.description && <p className="field-error" role="alert">{editErrors.description}</p>}
+                          {!editErrors.description && <p className="field-count">{editDraft.description.length} / 500</p>}
                         </div>
                         <div className="field-row">
                           <div className="field-group">

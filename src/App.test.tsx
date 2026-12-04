@@ -52,6 +52,17 @@ describe('Andon 99 issue intake', () => {
     expect(screen.getByText('9 / 80')).toBeInTheDocument()
   })
 
+  it('shows the details limit as the operator types', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const details = screen.getByLabelText(/details/i)
+    expect(details).toHaveAttribute('maxLength', '500')
+    await user.type(details, 'Loose bracket')
+
+    expect(screen.getByText('13 / 500')).toBeInTheDocument()
+  })
+
   it('restores logged issues after a page reload', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<App />)

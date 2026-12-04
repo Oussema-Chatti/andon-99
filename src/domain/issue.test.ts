@@ -24,6 +24,12 @@ describe('validateIssueDraft', () => {
     ).toEqual({ title: 'Keep the title to 80 characters or fewer.' })
   })
 
+  it('rejects details longer than 500 characters', () => {
+    expect(
+      validateIssueDraft({ ...validDraft, description: 'a'.repeat(501) }),
+    ).toEqual({ description: 'Keep details to 500 characters or fewer.' })
+  })
+
   it('accepts a complete issue draft', () => {
     expect(validateIssueDraft(validDraft)).toEqual({})
   })
