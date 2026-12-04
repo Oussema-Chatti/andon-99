@@ -253,4 +253,14 @@ describe('Andon 99 issue intake', () => {
     expect(screen.queryByText('Repaired guardrail')).not.toBeInTheDocument()
     expect(localStorage.getItem('andon-99:issues')).toBe('[]')
   })
+
+  it('opens the browser print dialog for a board handover', async () => {
+    const user = userEvent.setup()
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'PRINT BOARD' }))
+
+    expect(print).toHaveBeenCalledOnce()
+  })
 })

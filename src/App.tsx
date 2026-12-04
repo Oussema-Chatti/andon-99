@@ -9,6 +9,7 @@ import { ISSUE_STORAGE_KEY, loadIssues, parseStoredIssues, saveIssues } from './
 import { serializeIssuesToCsv } from './domain/issue-export'
 import './App.css'
 import './andon.css'
+import './print.css'
 
 const emptyDraft: IssueDraft = {
   title: '',
@@ -144,6 +145,10 @@ function App() {
     link.download = 'andon-99-signals.csv'
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(fileUrl), 0)
+  }
+
+  function printBoard() {
+    window.print()
   }
 
   return (
@@ -282,6 +287,9 @@ function App() {
                 <h2 id="board-title">Signals from the line</h2>
               </div>
               <div className="board-actions">
+                <button className="export-button" type="button" onClick={printBoard}>
+                  PRINT BOARD
+                </button>
                 {resolvedIssuesCount > 0 && (
                   <button className="clear-resolved-button" type="button" onClick={clearResolvedIssues}>
                     CLEAR RESOLVED
